@@ -13,10 +13,10 @@ flowchart TB
             Graph["BenchmarkResultGraphMaker"]
         end
 
-        subgraph Unity["Unity"]
-            DeployedDll["Built DLL"]
-            UnityAsm["Assembly Definition wrapper<br/>foriver4725.FormulaCalculator"]
-            UnityProj["Unity Project"]
+        subgraph Unity["Unity UPM Package"]
+            PackageJson["package.json"]
+            DeployedDll["FormulaCalculator.dll"]
+            UnityTests["Editor tests"]
         end
 
         Package["NuGet Package (.nupkg)"]
@@ -32,16 +32,16 @@ flowchart TB
 
     %% tools
     Version --> Core
-    Version --> UnityProj
+    Version --> PackageJson
 
     Graph --> Bench
     Graph --> Compare
     Graph --> Results
 
-    %% unity flow
-    Core -.-> DeployedDll
-    DeployedDll -.-> UnityAsm
-    UnityAsm -.-> UnityProj
+    %% unity deployment and dependencies
+    Core -.->|Build and copy| DeployedDll
+    Tests -.->|Copy test scripts| UnityTests
+    UnityTests --> DeployedDll
 
     %% nuget flow
     Core -.-> Package
