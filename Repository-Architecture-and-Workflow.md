@@ -1,50 +1,56 @@
+### Build and release
+
+Solid arrows show code references; dashed arrows show build and deployment steps.
+
 ```mermaid
-flowchart TB
-    subgraph Repo["FormulaCalculator Repository"]
-        subgraph Dotnet["dotnet"]
-            Core["FormulaCalculator<br/>Core library"]
-            Tests["FormulaCalculator.Tests<br/>Unit tests"]
-            Bench["FormulaCalculator.Benchmarks<br/>Benchmarks"]
-            Compare["FormulaCalculator.Benchmarks.LibraryComparison<br/>Library comparison"]
-        end
-
-        subgraph Tools["PythonTools"]
-            Version["VersionTextApplier"]
-            Graph["BenchmarkResultGraphMaker"]
-        end
-
-        subgraph Unity["Unity UPM Package"]
-            PackageJson["package.json"]
-            DeployedDll["FormulaCalculator.dll"]
-            UnityTests["Editor tests"]
-        end
-
-        Package["NuGet Package (.nupkg)"]
-        Manual["Manual release settings"]
-        NuGet["NuGet publish"]
-        Results["BenchmarkResults / README"]
+flowchart LR
+    subgraph Dotnet["dotnet"]
+        Tests["FormulaCalculator.Tests.csproj"]
+        Core["FormulaCalculator.csproj"]
     end
 
-    %% core dependencies
+    subgraph Unity["Unity UPM Package"]
+        UnityTests["Editor tests"]
+        Dll["FormulaCalculator.dll"]
+    end
+
+    subgraph NuGet["NuGet release"]
+        Package[".nupkg"]
+        Registry["NuGet.org"]
+    end
+
     Tests --> Core
-    Bench --> Core
-    Compare --> Core
+    UnityTests --> Dll
 
-    %% tools
-    Version --> Core
-    Version --> PackageJson
-
-    Graph --> Bench
-    Graph --> Compare
-    Graph --> Results
-
-    %% unity deployment and dependencies
-    Core -.->|Build and copy| DeployedDll
     Tests -.->|Copy test scripts| UnityTests
-    UnityTests --> DeployedDll
+    Core -.->|Build and copy| Dll
+    Core -.->|Pack| Package
+    Package -.->|Publish| Registry
+```
 
-    %% nuget flow
-    Core -.-> Package
-    Package -.-> Manual
-    Manual -.-> NuGet
+### Benchmarks and versioning
+
+```mermaid
+flowchart LR
+    Bench["FormulaCalculator<br/>.Benchmarks.csproj"]
+    Compare["FormulaCalculator.Benchmarks<br/>.LibraryComparison.csproj"]
+
+    subgraph Tools["PythonTools"]
+        Graph["benchmark_result_graph_maker.py"]
+        DotnetVersion["version_text_applier_dotnet.py"]
+        UnityVersion["version_text_applier_unity.py"]
+    end
+
+    Results["BenchmarkResults"]
+    Readme["README"]
+    Csproj["FormulaCalculator.csproj"]
+    PackageJson["UPM package.json"]
+
+    Bench -->|CSV| Graph
+    Compare -->|CSV| Graph
+    Graph -->|Charts| Results
+    Results --> Readme
+
+    DotnetVersion --> Csproj
+    UnityVersion --> PackageJson
 ```
